@@ -646,4 +646,200 @@ const EXCERPTS = [
 
     const FALLBACK_PALETTE = [
       { bg: "rgba(13, 148, 136, 0.11)", fg: "#0f766e", darkFg: "#2dd4bf" },
-      { bg: "rgba(79, 70, 229, 0.11)",  fg: "#4338ca", darkFg: "#818cf8
+      { bg: "rgba(79, 70, 229, 0.11)",  fg: "#4338ca", darkFg: "#818cf8" },
+      { bg: "rgba(5, 150, 105, 0.11)",  fg: "#047857", darkFg: "#34d399" },
+      { bg: "rgba(192, 38, 211, 0.11)", fg: "#a21caf", darkFg: "#e879f9" },
+    ];
+
+    function getBadgeStyle(source) {
+      const isDark = document.body.dataset.theme === "dark";
+      let style = SOURCE_STYLES[source];
+      if (!style) {
+        let hash = 0;
+        for (let i = 0; i < source.length; i++) hash = source.charCodeAt(i) + ((hash << 5) - hash);
+        style = FALLBACK_PALETTE[Math.abs(hash) % FALLBACK_PALETTE.length];
+      }
+      return `background:${style.bg};color:${isDark ? style.darkFg : style.fg};`;
+    }
+
+    function initFilters() {
+      const months = [...new Set(EXCERPTS.map(e => (e.date || "").slice(0, 7)).filter(Boolean))].sort().reverse();
+      months.forEach(m => {
+        const opt = document.createElement("option");
+        opt.value = m;
+        opt.textContent = formatMonthLabel(m);
+        monthSelect.appendChild(opt);
+      });
+
+      const counts = new Map();
+      EXCERPTS.forEach(e => {
+        const s = e.source || "General";
+        counts.set(s, (counts.get(s) || 0) + 1);
+      });
+
+      const sources = ["ALL", ...[...counts.keys()].sort((a, b) => a.localeCompare(b))];
+      sourceBar.innerHTML = "";
+      sources.forEach(src => {
+        const btn = document.createElement("button");
+        btn.className = "pill" + (src === activeSource ? " active" : "");
+        btn.textContent = src === "ALL" ? `All (${EXCERPTS.length})` : `${src} (${counts.get(src)})`;
+        btn.onclick = () => {
+          activeSource = src;
+          document.querySelectorAll(".pill").forEach(p => p.classList.remove("active"));
+          btn.classList.add("active");
+          render();
+        };
+        sourceBar.appendChild(btn);
+      });
+    }
+
+    function getFiltered() {
+      const q = searchInput.value.trim().toLowerCase();
+      const month = monthSelect.value;
+      const dir = sortSelect.value === "asc" ? 1 : -1;
+
+      return EXCERPTS
+        .filter(e => activeSource === "ALL" || (e.source || "General") === activeSource)
+        .filter(e => month === "ALL" || (e.date || "").startsWith(month))
+        .filter(e => !q || (e.text || "").toLowerCase().includes(q) || (e.source || "").toLowerCase().includes(q))
+        .sort((a, b) => (a.date || "").localeCompare(b.date || "") * dir);
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, c => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[c]));
+    }
+
+    function highlight(text, q) {
+      const safe = escapeHtml(text);
+      if (!q) return safe;
+      const re = new RegExp(`(${q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")})`, "gi");
+      return safe.replace(re, "<mark>$1</mark>");
+    }
+
+    function cardHtml(item, q) {
+      const encoded = encodeURIComponent(JSON.stringify(item));
+      const src = item.source || "General";
+      return `
+        <article class="card">
+          <div>
+            <div class="card-meta">
+              <span class="badge" style="${getBadgeStyle(src)}">${escapeHtml(src)}</span>
+              <span class="card-date">${escapeHtml(item.date || "")}</span>
+            </div>
+            <div class="card-body" style="margin-top:12px;">${highlight(item.text || "", q)}</div>
+          </div>
+          <div class="card-footer">
+            <button class="copy-btn" onclick="copyItem(this, '${encoded}')">Copy quote</button>
+          </div>
+        </article>
+      `;
+    }
+
+    function formatMonthLabel(ym) {
+      if (!ym || ym === "Undated") return "Undated";
+      const [year, month] = ym.split("-");
+      const d = new Date(Number(year), Number(month) - 1, 1);
+      return isNaN(d.getTime())
+        ? ym
+        : d.toLocaleDateString("en-US", { year: "numeric", month: "long" });
+    }
+
+    function render() {
+      const items = getFiltered();
+      const q = searchInput.value.trim();
+      statsEl.textContent = `Showing ${items.length} of ${EXCERPTS.length} excerpts`;
+
+      if (!items.length) {
+        contentEl.innerHTML = `<div class="empty">No matching excerpts found. Try clearing your search filter or run <code>sync_excerpts.py</code>.</div>`;
+        return;
+      }
+
+      if (activeView === "grid") {
+        contentEl.innerHTML = `<div class="grid">${items.map(i => cardHtml(i, q)).join("")}</div>`;
+        return;
+      }
+
+      const groups = new Map();
+      items.forEach(item => {
+        const g = activeView === "timeline"
+          ? ((item.date || "").slice(0, 7) || "Undated")
+          : (item.source || "General");
+        if (!groups.has(g)) groups.set(g, []);
+        groups.get(g).push(item);
+      });
+
+      let html = "";
+      groups.forEach((groupItems, groupName) => {
+        const heading = activeView === "timeline" ? formatMonthLabel(groupName) : groupName;
+        html += `<div class="group-header">${escapeHtml(heading)} <span class="group-count">${groupItems.length}</span></div>`;
+        html += `<div class="grid">${groupItems.map(i => cardHtml(i, q)).join("")}</div>`;
+      });
+      contentEl.innerHTML = html;
+    }
+
+    function copyItem(btn, encoded) {
+      const item = JSON.parse(decodeURIComponent(encoded));
+      navigator.clipboard.writeText(`[${item.date} | ${item.source}]\n${item.text}`);
+      const original = btn.textContent;
+      btn.textContent = "Copied!";
+      btn.classList.add("copied");
+      setTimeout(() => {
+        btn.textContent = original;
+        btn.classList.remove("copied");
+      }, 1400);
+    }
+
+    function toMarkdown(items) {
+      return items.map(i => `### ${i.date} — ${i.source}\n\n${i.text}`).join("\n\n---\n\n");
+    }
+
+    document.getElementById("copyMdBtn").onclick = function () {
+      navigator.clipboard.writeText(toMarkdown(getFiltered()));
+      const original = this.textContent;
+      this.textContent = "Copied MD!";
+      setTimeout(() => { this.textContent = original; }, 1400);
+    };
+
+    document.getElementById("downloadMdBtn").onclick = () => {
+      const blob = new Blob([toMarkdown(getFiltered())], { type: "text/markdown" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "news_excerpts.md";
+      a.click();
+    };
+
+    themeBtn.onclick = () => {
+      const nextDark = document.body.dataset.theme !== "dark";
+      document.body.dataset.theme = nextDark ? "dark" : "";
+      localStorage.setItem("archive-theme", nextDark ? "dark" : "light");
+      themeBtn.textContent = nextDark ? "Light Mode" : "Dark Mode";
+      render();
+    };
+
+    function syncViewButtons() {
+      document.querySelectorAll(".view-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.view === activeView);
+      });
+    }
+
+    document.querySelectorAll(".view-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const clicked = btn.dataset.view;
+        if (!clicked) return;
+        activeView = activeView === clicked ? "grid" : clicked;
+        syncViewButtons();
+        render();
+      });
+    });
+
+    searchInput.oninput = render;
+    monthSelect.onchange = render;
+    sortSelect.onchange = render;
+
+    initFilters();
+    render();
+  </script>
+</body>
+</html>
