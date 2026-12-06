@@ -4,346 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>News Excerpts Archive</title>
-  <style>
-    :root {
-      --bg: #f6f5f1;
-      --header-bg: rgba(255, 255, 255, 0.86);
-      --surface: #ffffff;
-      --surface-hover: #fcfcfa;
-      --border: #e5e3dc;
-      --border-strong: #d4d1c7;
-      --text: #18181b;
-      --text-body: #27272a;
-      --muted: #64635e;
-      --accent: #1d4ed8;
-      --accent-soft: #eff6ff;
-      --pill-bg: #efede7;
-      --mark: #fef08a;
-      --shadow-sm: 0 1px 2px rgba(24, 24, 27, 0.04);
-      --shadow-md: 0 8px 24px -6px rgba(24, 24, 27, 0.08), 0 2px 6px -2px rgba(24, 24, 27, 0.04);
-    }
-    [data-theme="dark"] {
-      --bg: #0b0f19;
-      --header-bg: rgba(15, 23, 42, 0.85);
-      --surface: #111827;
-      --surface-hover: #162033;
-      --border: #1e293b;
-      --border-strong: #334155;
-      --text: #f8fafc;
-      --text-body: #e2e8f0;
-      --muted: #94a3b8;
-      --accent: #60a5fa;
-      --accent-soft: rgba(59, 130, 246, 0.16);
-      --pill-bg: #1e293b;
-      --mark: #854d0e;
-      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
-      --shadow-md: 0 10px 28px -6px rgba(0, 0, 0, 0.45);
-    }
-
-    * { box-sizing: border-box; }
-
-    body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.6;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    header {
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      background: var(--header-bg);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--border);
-      padding: 16px 24px 14px;
-    }
-
-    .container {
-      max-width: 1180px;
-      margin: 0 auto;
-    }
-
-    .header-top {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 14px;
-    }
-
-    .brand {
-      display: flex;
-      align-items: baseline;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
-    h1 {
-      font-family: "New York", Georgia, "Times New Roman", serif;
-      font-size: 1.45rem;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      margin: 0;
-    }
-
-    .stats {
-      font-size: 0.84rem;
-      color: var(--muted);
-      font-weight: 500;
-    }
-
-    .actions {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .controls {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-    }
-
-    .search-wrap {
-      position: relative;
-      flex: 1;
-      min-width: 220px;
-    }
-
-    .search-icon {
-      position: absolute;
-      left: 11px;
-      top: 50%;
-      transform: translateY(-50%);
-      color: var(--muted);
-      pointer-events: none;
-      font-size: 0.85rem;
-    }
-
-    input[type="search"], select, button {
-      padding: 8px 13px;
-      border-radius: 9px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      font-size: 0.86rem;
-      font-family: inherit;
-      transition: all 0.16s ease;
-    }
-
-    input[type="search"] {
-      width: 100%;
-      padding-left: 32px;
-    }
-
-    input[type="search"]:focus, select:focus {
-      outline: none;
-      border-color: var(--accent);
-      box-shadow: 0 0 0 3px var(--accent-soft);
-    }
-
-    button {
-      cursor: pointer;
-      font-weight: 500;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    button:hover {
-      border-color: var(--border-strong);
-      background: var(--surface-hover);
-    }
-
-    button.active {
-      background: var(--accent);
-      color: #ffffff;
-      border-color: var(--accent);
-      box-shadow: 0 1px 3px rgba(29, 78, 216, 0.25);
-    }
-
-    button.active:hover {
-      opacity: 0.94;
-    }
-
-    .source-bar {
-      margin-top: 12px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-
-    .pill {
-      padding: 4px 11px;
-      border-radius: 999px;
-      font-size: 0.79rem;
-      font-weight: 500;
-      background: var(--pill-bg);
-      border: 1px solid transparent;
-      color: var(--muted);
-      cursor: pointer;
-    }
-
-    .pill:hover {
-      color: var(--text);
-      border-color: var(--border-strong);
-    }
-
-    .pill.active {
-      background: var(--accent-soft);
-      border-color: var(--accent);
-      color: var(--accent);
-      font-weight: 600;
-    }
-
-    main {
-      max-width: 1180px;
-      margin: 24px auto 72px;
-      padding: 0 24px;
-    }
-
-    .group-header {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-family: "New York", Georgia, serif;
-      font-size: 1.15rem;
-      font-weight: 700;
-      margin: 30px 0 14px;
-      padding-bottom: 8px;
-      border-bottom: 1px solid var(--border);
-      color: var(--text);
-    }
-
-    .group-header:first-child {
-      margin-top: 8px;
-    }
-
-    .group-count {
-      font-family: -apple-system, BlinkMacSystemFont, sans-serif;
-      font-size: 0.76rem;
-      font-weight: 600;
-      color: var(--muted);
-      background: var(--pill-bg);
-      padding: 2px 8px;
-      border-radius: 999px;
-    }
-
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
-      gap: 16px;
-    }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 18px 20px 14px;
-      box-shadow: var(--shadow-sm);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 14px;
-      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
-    }
-
-    .card:hover {
-      transform: translateY(-2px);
-      box-shadow: var(--shadow-md);
-      border-color: var(--border-strong);
-    }
-
-    .card-meta {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.78rem;
-      color: var(--muted);
-    }
-
-    .badge {
-      padding: 3px 9px;
-      border-radius: 6px;
-      font-weight: 600;
-      letter-spacing: 0.01em;
-    }
-
-    .card-date {
-      font-variant-numeric: tabular-nums;
-      font-weight: 500;
-    }
-
-    .card-body {
-      font-size: 0.96rem;
-      line-height: 1.68;
-      color: var(--text-body);
-      white-space: pre-wrap;
-    }
-
-    mark {
-      background: var(--mark);
-      color: inherit;
-      padding: 1px 3px;
-      border-radius: 4px;
-    }
-
-    .card-footer {
-      display: flex;
-      justify-content: flex-end;
-      padding-top: 8px;
-      border-top: 1px dashed var(--border);
-    }
-
-    .copy-btn {
-      font-size: 0.76rem;
-      padding: 4px 10px;
-      border-radius: 7px;
-      color: var(--muted);
-      background: transparent;
-      border-color: transparent;
-    }
-
-    .card:hover .copy-btn, .copy-btn:focus {
-      border-color: var(--border);
-      background: var(--surface);
-      color: var(--text);
-    }
-
-    .copy-btn.copied {
-      color: #15803d;
-      border-color: #bbf7d0;
-      background: #f0fdf4;
-    }
-
-    [data-theme="dark"] .copy-btn.copied {
-      color: #4ade80;
-      border-color: rgba(74, 222, 128, 0.3);
-      background: rgba(74, 222, 128, 0.12);
-    }
-
-    .empty {
-      text-align: center;
-      color: var(--muted);
-      padding: 56px 20px;
-      background: var(--surface);
-      border: 1px dashed var(--border-strong);
-      border-radius: 14px;
-    }
-
-    @media (max-width: 600px) {
-      header { padding: 14px 16px; }
-      main { padding: 0 16px; }
-      .grid { grid-template-columns: 1fr; }
-    }
-  </style>
+  <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
   <header>
@@ -351,23 +12,23 @@
       <div class="header-top">
         <div class="brand">
           <h1>News Excerpts Archive</h1>
-          <span class="stats" id="stats">0 excerpts</span>
+          <span class="stats" id="stats">Loading...</span>
         </div>
         <div class="actions">
           <button id="copyMdBtn">Copy MD</button>
-          <button id="downloadMdBtn">Download .md</button>
-          <button id="themeBtn">Dark Mode</button>
+          <button id="downloadMdBtn">.md</button>
+          <button id="themeBtn">Dark</button>
         </div>
       </div>
       <div class="controls">
         <div class="search-wrap">
           <span class="search-icon">⌕</span>
-          <input type="search" id="searchInput" placeholder="Search quotes, topics, or publications..." />
+          <input type="search" id="searchInput" placeholder="Search quotes or sources..." />
         </div>
         <select id="monthSelect"><option value="ALL">All Months</option></select>
         <select id="sortSelect">
-          <option value="desc">Newest First</option>
-          <option value="asc">Oldest First</option>
+          <option value="desc">Newest</option>
+          <option value="asc">Oldest</option>
         </select>
         <button class="view-btn active" data-view="timeline">By Date</button>
         <button class="view-btn" data-view="source">By Source</button>
@@ -379,245 +40,7 @@
   <main id="content"></main>
 
   <script>
-// EXCERPTS_DATA_START
-const EXCERPTS = [
-  {
-    "id": "229918515ff8e158",
-    "date": "2026-12-04",
-    "source": "The Economist",
-    "text": "Chinese firms ran nearly a third of the world’s clinical trials last year, up from just 6% a decade earlier. China is now the world’s second-largest source of new drugs, behind only America itself. In 2025 nearly half of licensing deals worth $50m or more were struck with Chinese firms, up from none in 2020. In some categories, such as antibody-drug conjugates, a promising class of cancer treatments, Chinese firms accounted for almost all the licensing."
-  },
-  {
-    "id": "c9e686317be0608a",
-    "date": "2026-12-01",
-    "source": "The Economist",
-    "text": "￼\nBut the biggest share of PIP claims, at 39%, is for mental-health problems such as anxiety and depression. Since the main way to diagnose these is to ask people how they feel, and there are hefty cash rewards for saying you feel terrible, the incentives to game the system are clear."
-  },
-  {
-    "id": "705cc82bf83dac74",
-    "date": "2026-11-26",
-    "source": "The Economist",
-    "text": "￼\nThe Democratic Party faces a reckoning of sorts. It is torn between two competing instincts. On one side are those who have embraced the “abundance agenda” of building quickly to alleviate shortages of essential goods and infrastructure. On the other are progressives who distrust deregulation and dislike corporate power. Permit reform is a good test of which instinct will prevail."
-  },
-  {
-    "id": "8f9b21d6a1b27b99",
-    "date": "2026-11-07",
-    "source": "The Economist",
-    "text": "￼\nan annual average of 3.6% of America’s GDP between 2025 and 2032, by one forecast. AI- related shares have had a dizzying run: the top ten heavily AI- exposed stocks are now nearly 40% of America’s S&P 500 index. Corporate equities have reached 38% of American household net worth—nearly a quarter higher than at the peak of the dotcom boom."
-  },
-  {
-    "id": "d93979b7374158be",
-    "date": "2026-10-29",
-    "source": "Gemini",
-    "text": "￼\nA 1-gigawatt (1,000 megawatt) campus can reliably power and sustain roughly 450,000 to 500,000 top-end AI GPUs packed into high-density liquid-cooled racks.\n\n￼Energy Consumption: 1 gigawatt is equal to the continuous electrical output of a large nuclear power plant, or roughly the electricity consumed by 750,000 to 800,000 average homes. ￼\n\n￼ Capital Cost: Building a single 1-gigawatt greenfield AI data center campus typically requires $10 billion to $50 billion in infrastructure, real estate, and hardware investments."
-  },
-  {
-    "id": "cf1e012780b1b38d",
-    "date": "2026-10-16",
-    "source": "WSJ",
-    "text": "￼\nThe U.S. Energy Storage Coalition, an industry trade group, says electricity stored in U.S. batteries could reach one terawatt-hour by 2032, quadruple today’s level and enough to keep Texas, California, Florida and Michigan running at peak power for four hours."
-  },
-  {
-    "id": "2f3f6eff238eecf2",
-    "date": "2026-10-16",
-    "source": "WSJ",
-    "text": "￼\n￼ $20/hr to $40–$45/hr increase in framer wages in parts of Florida, raising typical 2,500 sq. ft. home framing labor costs from $10,000 to $25,000–$28,000."
-  },
-  {
-    "id": "211a67370b4ee38f",
-    "date": "2026-10-16",
-    "source": "WSJ",
-    "text": "￼\n￼ 1 to 7 Ratio: For every single arrest by ICE, an average of seven likely undocumented immigrant men stop working, according to a National Bureau of Economic Research paper."
-  },
-  {
-    "id": "0d296057b4b2b11c",
-    "date": "2026-10-12",
-    "source": "WSJ",
-    "text": "￼\nOne of the most telling data points from the 2020 election was that Donald Trump won 83% of America’s counties, but those counties accounted for only 29% of the U.S. gross domestic product."
-  },
-  {
-    "id": "beede563b6e8bd48",
-    "date": "2026-10-11",
-    "source": "The Economist",
-    "text": "￼\nIn a March poll from Gallup, 61% of Americans said they worried a great deal about the availability and affordability of health care, more than about the economy or inflation."
-  },
-  {
-    "id": "8d31a3d5f9edcba7",
-    "date": "2026-10-05",
-    "source": "The Economist",
-    "text": "￼\nChina is putting its faith in new infrastructural marvels. It could spend 25trn yuan ($3.7trn) over the next five years on what the government is calling “the six networks”: water (including reservoirs and canals), electricity (such as smart grids), computing (data centres), communications (fifth- and sixth-generation mobile), logistics and urban pipelines."
-  },
-  {
-    "id": "fd201ec95d1933ea",
-    "date": "2026-09-21",
-    "source": "The Economist",
-    "text": "￼\nWhen China’s official gauge of youth unemployment reached 20% in 2023, it caused so much alarm that officials suspended the data series and, after a few months, started releasing an “optimised” (and much lower) rate, based on a different methodology. But this summer even the adjusted rate has been creeping up towards 20% as well"
-  },
-  {
-    "id": "f1570b19829ccc82",
-    "date": "2026-09-21",
-    "source": "The Economist",
-    "text": "￼\n￼ Financial Markets & Debt:\n￼ 10-Year US Treasury yield: Rose past 5%.\n￼ French vs. German bond spread: Reached its highest level since the 2012 eurozone crisis.\n￼ Tax Code Complexity & Deficits:\n￼ UK Tax Code length: Spans 23,000 pages.\n￼ UK High-Earner Marginal Trap: In the UK, earning past £100,000 (from £99,999) results in an immediate loss of free childcare worth thousands of pounds.\n￼ UK Employment Disparity: The median UK employee pays 55% more tax than their self-employed counterpart.\n￼ OECD Consumption Taxes: Raise only 58% of potential revenue due to exemptions and evasion.\n￼ Labor Tax Revenue: Labor taxes account for roughly 50% (half) of all tax revenue across OECD countries.\n￼ Belgium Labor Tax Burden: Labor taxes make up 52% of total employment costs in Belgium."
-  },
-  {
-    "id": "cc3c7983dddcce6d",
-    "date": "2026-09-14",
-    "source": "The Economist",
-    "text": "￼\nBut a record 12.7m graduated this year, nearly 500,000 more than last year and twice the number that did so a decade ago"
-  },
-  {
-    "id": "0afddb3f3cbe13ac",
-    "date": "2026-09-09",
-    "source": "The Economist",
-    "text": "￼\nDell Oro, a research firm, estimates that in total neoclouds have 1.5-2.5 gigawatts ( GW) of datacentre capacity between them, compared\nwith a combined 20-24GW for Alphabet, Amazon, Microsoft and Meta. But they are roughly doubling their capacity each year, which is about triple the rate that the hyperscalers are managing."
-  },
-  {
-    "id": "7fdff7eebd4159d2",
-    "date": "2026-09-08",
-    "source": "The Economist",
-    "text": "￼\n-gigawatt facility, the kind used by large AI labs, contains around half a million chips. Bernstein, a research outfit, estimates that equipping one with Nvidia’s latest hardware costs around $47bn, two-fifths of which goes on the chips alone."
-  },
-  {
-    "id": "165f6e6ceec983a5",
-    "date": "2026-08-27",
-    "source": "The Economist",
-    "text": "￼\nAll told, AI may be earning American tech around $150bn a year, from nothing a few years ago. That is still far from the $2.5trn needed to cover AI capital spending, but growth is fast."
-  },
-  {
-    "id": "485df9f93b0f2396",
-    "date": "2026-08-22",
-    "source": "The Economist",
-    "text": "￼\nThe record for any car is still the €135m ($142m) paid in 2022 at a private auction in Germany for a 1955 Mercedes-Benz 300 SLR Uhlenhaut Coupé."
-  },
-  {
-    "id": "2240f7222300986f",
-    "date": "2026-08-22",
-    "source": "The Economist",
-    "text": "￼\nWhen Iran started pointing its drones and missiles at tankers crossing the strait, 14m barrels per day (b/d) of crude oil—roughly onefifth of world output—risked being trapped in the Gulf. Saudi Arabia and the United Arab Emirates ( UAE) soon redirected about 5m b/d via pipelines. Strategic-stock releases by rich countries, including America and Japan, covered another chunk. But the biggest shock absorber has been a near-halving of China’s crude-oil imports, to 5.5m b/d. Curtailing China’s imports has been a feat of state engineering, achieved by releasing stocks, restricting exports and managing demand"
-  },
-  {
-    "id": "4caf60fcb10df773",
-    "date": "2026-08-17",
-    "source": "The Economist",
-    "text": "￼\nThe study, published in the Lancet, a British medical journal, offers the most comprehensive estimate to date of mental disorders’ prevalence in China, with 191m cases in 2023 (equivalent to about one in seven Chinese)."
-  },
-  {
-    "id": "56c7251588262763",
-    "date": "2026-08-16",
-    "source": "wiki",
-    "text": "￼\nThe American retail e-commerce industry is currently valued between $1.3 trillion and $1.5 trillion. The United States commands the second-largest e-commerce market in the world, sitting behind China ($3.45 trillion) but comfortably ahead of third-place United Kingdom ($195 billion"
-  },
-  {
-    "id": "ef2eae5966f50ff4",
-    "date": "2026-08-16",
-    "source": "The Economist",
-    "text": "￼\nThe last time much of the rich world, including America and Britain, ran budget surpluses was at the turn of the millennium. That required fast productivity growt"
-  },
-  {
-    "id": "e270895e14d75e42",
-    "date": "2026-08-16",
-    "source": "The Economist",
-    "text": "￼\nIn 2024 China installed almost 300,000 industrial robots—more than half the world’s total that year (see chart)—and increased its stock to 2m, double what it was in 2021"
-  },
-  {
-    "id": "bf4a055412c5300f",
-    "date": "2026-08-03",
-    "source": "The Economist",
-    "text": "￼\nwhat Lyndon Johnson said about Vietnam: “I feel like a hitchhiker caught in a hailstorm on a Texas highway. I can’t run. I can’t hide. I can’t make it stop.”"
-  },
-  {
-    "id": "ff82a177cf859deb",
-    "date": "2026-08-03",
-    "source": "Noahpinion",
-    "text": "￼\nEconomic & Income Indicators\nUS vs. UK Income Gap: Middle-income UK households are 20% poorer than German equivalents and 9% poorer than French counterparts. Low-income UK households are 27% poorer (£4,300 lower living standards) than French peers.\nLondon Economic Dominance: Removing London’s output and population reduces overall British living standards by 14%.\nFinancialization: Financial services comprise ~12% of UK GDP compared to ~7% in the US.\nTrade Exposure: Exports account for >30% of UK GDP, compared to 11% in the US.\nPublic Services & Infrastructure\nNHS Care Backlog: Over 6 million patients (~10% of the population).\nDIY Dental Care: 1 in 10 Britons surveyed in 2023 reported undertaking DIY dental procedures.\nSalaries: Junior doctor starting salaries begin at £38,800; median civil service salary is £35,680.\nHS2 High-Speed Rail: Estimated costs exceeded £100 billion (tripled from initial plans); bat mitigation structure in Buckinghamshire cost £216 million across 8,000 permits.\nStonehenge Tunnel: £179 million spent over 32 years of planning before cancellation.\nHousing Supply: France has roughly 50% more homes than the UK for similar populations. London homes cost 11 times median earnings (2024)."
-  },
-  {
-    "id": "a9eb68c5c961d50e",
-    "date": "2026-08-03",
-    "source": "Newsweek",
-    "text": "￼\n“The Chinese navy is the world’s largest by hull count, with a battle force of more than 370 ships and submarines and more than 140 major surface combatants. China also fields the largest aviation force in the Indo-Pacific and the third largest in the world, with more than 3,000 aircraft overall and roughly 2,400 combat aircraft.”"
-  },
-  {
-    "id": "f130b68ff38a798d",
-    "date": "2026-07-12",
-    "source": "The New Yorker",
-    "text": "￼\nGlobal Manufacturing & Market Dominance\n•\tGreen Tech & Hardware: China produces at least 70% of the world’s drones, electric vehicles (EVs), lithium-ion batteries, and solar cells.\n•\tShipbuilding Capacity: China’s shipbuilding capacity is roughly 200 times that of the United States.\n•\tEnergy Production: In 2023, China installed more solar power than the U.S. has installed in its entire history. China currently generates more than twice as much electricity as the U.S. at far lower prices.\n•\tGlobal Trade Dynamics: In 2001, 4 out of 5 countries traded more with the U.S. than China. By 2023, 7 out of 10 countries traded more with China. China reached a record trade surplus of $1.2 trillion.\nRobotics, Automation & AI\n•\tIndustrial Robots: China deploys more industrial robots than the rest of the world combined. In 2024, China deployed 9 industrial robots for every 1 installed in the U.S.\n•\tFactory Speed: At Xiaomi’s EV plant, 700 robots and 127 autonomous carts allow a finished car to roll off the assembly line every 76 seconds.\n•\tHigh-Performance EVs: Xiaomi’s SU7 Ultra features 1,548 horsepower and accelerates from 0 to 60 mph in less than 2 seconds.\nDemographics & Social Issues\n•\tFertility Rate Collapse: China's fertility rate has fallen to 1 birth per woman, with fewer than 8 million births last year—the lowest rate since records began in 1949. Births have fallen by almost two-thirds since 1987.\n•\tAgricultural Shift: In the 1970s, over 70% of China's population worked in agriculture; today, that figure is less than 25%.\n•\tProperty Crisis: The collapsing housing market left an estimated 90 million empty homes, enough to house the entire population of Russia.\n•\tGig Economy & Labor: Over 200 million Chinese citizens have joined the gig economy, including roughly 20 million delivery drivers. Youth unemployment previously rose above 21%.\nBiotech & Scientific Talent\n•\tBrain Drain / Returnees: Almost 20,000 scientists of Chinese descent left the U.S. between 2010 and 2021 to return to China.\n•\tClinical Research: Clinical trial costs in China are estimated to be 40% lower than in the U.S., helping Chinese biotech firms generate nearly one-third of the world's new drug candidates.\n•\tR&D Spending: China’s funding for exploratory basic research reached a record 7% of its national R&D budget."
-  },
-  {
-    "id": "38b543f131064d5d",
-    "date": "2026-07-12",
-    "source": "Substack",
-    "text": "￼\nAging is not a linear chronological process but is characterized by major waves of biological changes occurring around ages 34, 60, and 78."
-  },
-  {
-    "id": "659edb51c523213b",
-    "date": "2026-07-12",
-    "source": "Noahpinion",
-    "text": "￼\nDeveloped by economist Milton Friedman in 1957, the Permanent Income Hypothesis (PIH) states that consumers base their spending decisions on their expected long-term average income (\"permanent income\") rather than their current, short-term earnings (\"transitory income\")"
-  },
-  {
-    "id": "1f45aead05f17ee6",
-    "date": "2026-07-08",
-    "source": "Substack",
-    "text": "￼\n52 million tons: Amount of coal burned annually by Britain in the early 20th century to power factories and mines.\n50% to 57%: The historical baseline of US electricity generated by coal for most of the 20th century, peaking in the mid-1980s.\n1.6 trillion to 0.8 trillion kWh: The absolute drop in US coal-generated electricity between 2009 and 2020.\n16%: Coal's current estimated share of US electricity generation.\nOver 200: The number of US coal plants that have shut down entirely since 2008.\n~140: The number of US coal plants converted to natural gas since 2008.\n586 to 219: The drop in total operating US coal plants from the 2008 peak to the present day.\n10% to 30%: The rise of natural gas as a percentage of US electricity generation between the late 1980s and 2011.\n46 megawatts: The power capacity of the small combined heat and power plant at Iowa State University used as a case study for boiler replacement."
-  },
-  {
-    "id": "4aa9efe0128077e7",
-    "date": "2026-07-06",
-    "source": "The New Yorker",
-    "text": "￼\nMidi Health, a virtual-care platform for women in menopause and perimenopause which was founded in 2021, offers the same sorts of hormone treatments that Greenwald does, including options for cancer patients, and it accepts insurance."
-  },
-  {
-    "id": "94c82a8de6b61b4c",
-    "date": "2026-07-06",
-    "source": "The Economist",
-    "text": "￼\nAmerica was particularly appealing owing to generous subsidies for battery and solar assets introduced by Joe Biden’s administration. They helped drive annual solar-module production capacity up by half, to 65GW last year. China-linked producers made up 25GW of the total."
-  },
-  {
-    "id": "b07e6b8d7c8f6ca0",
-    "date": "2026-07-05",
-    "source": "The New Yorker",
-    "text": "￼\nShe sends them to get thousand-dollar Grail blood tests (the fact that they are not covered by insurance is not an issue for the B.V.C.), which may detect cancer years before it appears on any scan, and full-body MRIs (two thousand dollars), and she reminds them to pick up sunscreen on vacations abroad, because European formulations are more effective than what we can get here. Because there is heart disease in Gisel Kordestani’s family, Greenwald referred her to a preventative cardiologist who had her take the Cleerly cardiovascular test, an A.I.-based analysis of heart CT scans which yields new insights. Kordestani told me that she didn’t care about wasting time or money: “Now I know my cardio risk is zero.”"
-  },
-  {
-    "id": "3fdaf04811cc157a",
-    "date": "2026-07-01",
-    "source": "The New Yorker",
-    "text": "￼\nJournalism is a first rough draft of history, as they say, and scholarship, which feeds on journalism and so much more, plays by another clock. Robert A. Caro began the research for his multivolume biography of Lyndon B. Johnson half a century ago."
-  },
-  {
-    "id": "cec8ec69fe736f39",
-    "date": "2026-06-26",
-    "source": "Visual Capitalist",
-    "text": "￼\nCalifornia generated $67.4 billion in agricultural production value in 2024, nearly twice as much as any other state.\nThe Midwest produced 44% of U.S. agricultural value, making it the country’s largest farming region.\nAmerica’s farms generated $573 billion in agricultural production value in 2024, according to the USDA."
-  },
-  {
-    "id": "7a2f097d83b10945",
-    "date": "2026-06-26",
-    "source": "Substack",
-    "text": "￼\n49%: Share of adults under 30 in the US currently living with a parent (according to a Federal Reserve Survey).\n55%: Percentage of those young adults who moved back home out of financial necessity."
-  },
-  {
-    "id": "ee5b67d435835e7e",
-    "date": "2026-06-24",
-    "source": "The Economist",
-    "text": "￼\nSince March the administration has tried to blunt high oil prices by releasing barrels from the Strategic Petroleum Reserve. It is now emptier than at any point since 1983, leaving Mr Trump less able to respond should talks with Iran falter or a summer hurricane disrupt American refineries."
-  },
-  {
-    "id": "42b2e56c60e77aaa",
-    "date": "2026-06-22",
-    "source": "The Economist",
-    "text": "￼\nHomelessness in America declined by 3% between 2024 and 2025, yet the number of people without a home is still 31% higher than it was before the covid-19 pandemic."
-  },
-  {
-    "id": "67711ec014ef770c",
-    "date": "2026-06-21",
-    "source": "The Economist",
-    "text": "￼\nOn June 11th Mark Warner, the vice-chair of the Senate Intelligence Committee, said that General Joshua Rudd, who leads the National Security Agency and the Pentagon’s Cyber Command, had told him that Mythos “broke into almost all of our classified systems, not in weeks, but in hours”."
-  }
-];
-// EXCERPTS_DATA_END
-
+    let EXCERPTS = [];
     let activeSource = "ALL";
     let activeView = "timeline";
 
@@ -629,10 +52,9 @@ const EXCERPTS = [
     const sourceBar = document.getElementById("sourceBar");
     const themeBtn = document.getElementById("themeBtn");
 
-    // Apply saved theme preference
     if (localStorage.getItem("archive-theme") === "dark") {
       document.body.dataset.theme = "dark";
-      themeBtn.textContent = "Light Mode";
+      themeBtn.textContent = "Light";
     }
 
     const SOURCE_STYLES = {
@@ -651,6 +73,10 @@ const EXCERPTS = [
       { bg: "rgba(192, 38, 211, 0.11)", fg: "#a21caf", darkFg: "#e879f9" },
     ];
 
+    function cleanExcerptText(raw) {
+      return String(raw || "").replace(/\uFFFC/g, "").trim();
+    }
+
     function getBadgeStyle(source) {
       const isDark = document.body.dataset.theme === "dark";
       let style = SOURCE_STYLES[source];
@@ -662,7 +88,17 @@ const EXCERPTS = [
       return `background:${style.bg};color:${isDark ? style.darkFg : style.fg};`;
     }
 
+    function formatMonthLabel(ym) {
+      if (!ym || ym === "Undated") return "Undated";
+      const [year, month] = ym.split("-");
+      const d = new Date(Number(year), Number(month) - 1, 1);
+      return isNaN(d.getTime())
+        ? ym
+        : d.toLocaleDateString("en-US", { year: "numeric", month: "long" });
+    }
+
     function initFilters() {
+      monthSelect.innerHTML = `<option value="ALL">All Months</option>`;
       const months = [...new Set(EXCERPTS.map(e => (e.date || "").slice(0, 7)).filter(Boolean))].sort().reverse();
       months.forEach(m => {
         const opt = document.createElement("option");
@@ -701,7 +137,12 @@ const EXCERPTS = [
       return EXCERPTS
         .filter(e => activeSource === "ALL" || (e.source || "General") === activeSource)
         .filter(e => month === "ALL" || (e.date || "").startsWith(month))
-        .filter(e => !q || (e.text || "").toLowerCase().includes(q) || (e.source || "").toLowerCase().includes(q))
+        .filter(e => {
+          if (!q) return true;
+          const body = cleanExcerptText(e.text).toLowerCase();
+          const src = (e.source || "").toLowerCase();
+          return body.includes(q) || src.includes(q);
+        })
         .sort((a, b) => (a.date || "").localeCompare(b.date || "") * dir);
     }
 
@@ -719,8 +160,9 @@ const EXCERPTS = [
     }
 
     function cardHtml(item, q) {
-      const encoded = encodeURIComponent(JSON.stringify(item));
       const src = item.source || "General";
+      const bodyText = cleanExcerptText(item.text);
+      const encoded = encodeURIComponent(JSON.stringify({ ...item, text: bodyText }));
       return `
         <article class="card">
           <div>
@@ -728,31 +170,22 @@ const EXCERPTS = [
               <span class="badge" style="${getBadgeStyle(src)}">${escapeHtml(src)}</span>
               <span class="card-date">${escapeHtml(item.date || "")}</span>
             </div>
-            <div class="card-body" style="margin-top:12px;">${highlight(item.text || "", q)}</div>
+            <div class="card-body" style="margin-top:10px;">${highlight(bodyText, q)}</div>
           </div>
           <div class="card-footer">
-            <button class="copy-btn" onclick="copyItem(this, '${encoded}')">Copy quote</button>
+            <button class="copy-btn" onclick="copyItem(this, '${encoded}')">Copy</button>
           </div>
         </article>
       `;
     }
 
-    function formatMonthLabel(ym) {
-      if (!ym || ym === "Undated") return "Undated";
-      const [year, month] = ym.split("-");
-      const d = new Date(Number(year), Number(month) - 1, 1);
-      return isNaN(d.getTime())
-        ? ym
-        : d.toLocaleDateString("en-US", { year: "numeric", month: "long" });
-    }
-
     function render() {
       const items = getFiltered();
       const q = searchInput.value.trim();
-      statsEl.textContent = `Showing ${items.length} of ${EXCERPTS.length} excerpts`;
+      statsEl.textContent = `${items.length} / ${EXCERPTS.length}`;
 
       if (!items.length) {
-        contentEl.innerHTML = `<div class="empty">No matching excerpts found. Try clearing your search filter or run <code>sync_excerpts.py</code>.</div>`;
+        contentEl.innerHTML = `<div class="empty">No matching excerpts found.</div>`;
         return;
       }
 
@@ -783,7 +216,7 @@ const EXCERPTS = [
       const item = JSON.parse(decodeURIComponent(encoded));
       navigator.clipboard.writeText(`[${item.date} | ${item.source}]\n${item.text}`);
       const original = btn.textContent;
-      btn.textContent = "Copied!";
+      btn.textContent = "Copied";
       btn.classList.add("copied");
       setTimeout(() => {
         btn.textContent = original;
@@ -792,13 +225,13 @@ const EXCERPTS = [
     }
 
     function toMarkdown(items) {
-      return items.map(i => `### ${i.date} — ${i.source}\n\n${i.text}`).join("\n\n---\n\n");
+      return items.map(i => `### ${i.date} — ${i.source}\n\n${cleanExcerptText(i.text)}`).join("\n\n---\n\n");
     }
 
     document.getElementById("copyMdBtn").onclick = function () {
       navigator.clipboard.writeText(toMarkdown(getFiltered()));
       const original = this.textContent;
-      this.textContent = "Copied MD!";
+      this.textContent = "Copied";
       setTimeout(() => { this.textContent = original; }, 1400);
     };
 
@@ -814,7 +247,7 @@ const EXCERPTS = [
       const nextDark = document.body.dataset.theme !== "dark";
       document.body.dataset.theme = nextDark ? "dark" : "";
       localStorage.setItem("archive-theme", nextDark ? "dark" : "light");
-      themeBtn.textContent = nextDark ? "Light Mode" : "Dark Mode";
+      themeBtn.textContent = nextDark ? "Light" : "Dark";
       render();
     };
 
@@ -838,8 +271,26 @@ const EXCERPTS = [
     monthSelect.onchange = render;
     sortSelect.onchange = render;
 
-    initFilters();
-    render();
+    async function loadExcerpts() {
+      try {
+        const res = await fetch("./state.json", { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        EXCERPTS = Array.isArray(data) ? data : [];
+        initFilters();
+        render();
+      } catch (err) {
+        statsEl.textContent = "0 excerpts";
+        contentEl.innerHTML = `
+          <div class="empty">
+            Could not load <code>state.json</code> (${escapeHtml(err.message)}).
+            If opening locally via <code>file://</code>, serve the folder with <code>python3 -m http.server</code>.
+          </div>
+        `;
+      }
+    }
+
+    loadExcerpts();
   </script>
 </body>
 </html>
