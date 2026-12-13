@@ -250,7 +250,6 @@ def main() -> None:
             added += 1
 
     all_excerpts = save_state(existing)
-    inject_into_html(all_excerpts)
     print(f"Synced '{NOTE_TITLE}': +{added} new (Total: {len(all_excerpts)})")
 
 
