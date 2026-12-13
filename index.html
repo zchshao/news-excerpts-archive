@@ -3,294 +3,260 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>News Excerpts Archive</title>
+  <title>News Archive</title>
   <link rel="stylesheet" href="./styles.css" />
+  <style>
+    .hero {
+      padding: 28px 0 18px;
+    }
+
+    .hero h2 {
+      font-family: "New York", Georgia, "Times New Roman", serif;
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin: 0 0 6px;
+    }
+
+    .hero p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.96rem;
+    }
+
+    .hub-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 20px;
+      margin-top: 18px;
+    }
+
+    .hub-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px 24px;
+      box-shadow: var(--shadow-sm);
+      text-decoration: none;
+      color: inherit;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+
+    .hub-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--accent);
+    }
+
+    .hub-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .hub-title {
+      font-family: "New York", Georgia, serif;
+      font-size: 1.3rem;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .hub-count {
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .hub-desc {
+      margin: 8px 0 0;
+      font-size: 0.92rem;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    .hub-preview {
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      font-size: 0.85rem;
+      color: var(--text-body);
+    }
+
+    .hub-preview-label {
+      font-size: 0.74rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .hub-preview-text {
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      line-height: 1.5;
+    }
+
+    .hub-preview img {
+      display: block;
+      width: 100%;
+      max-height: 170px;
+      object-fit: cover;
+      object-position: top;
+      border-radius: 7px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+    }
+
+    .hub-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--accent);
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+    }
+
+    @media (max-width: 640px) {
+      .hero { padding: 14px 0 10px; }
+      .hero h2 { font-size: 1.35rem; }
+      .hub-card { padding: 16px 18px; }
+    }
+  </style>
 </head>
 <body>
   <header>
     <div class="container">
-      <div class="header-top">
+      <div class="header-top" style="margin-bottom: 0;">
         <div class="brand">
-          <h1>News Excerpts Archive</h1>
-          <span class="stats" id="stats">Loading...</span>
+          <h1>News Reading Archive</h1>
+          <span class="stats" id="totalStats">Loading...</span>
         </div>
         <div class="actions">
-          <button id="copyMdBtn">Copy MD</button>
-          <button id="downloadMdBtn">.md</button>
+          <a href="./excerpts.html" style="text-decoration:none;"><button type="button">Excerpts</button></a>
+          <a href="./charts.html" style="text-decoration:none;"><button type="button">Charts</button></a>
           <button id="themeBtn">Dark</button>
         </div>
       </div>
-      <div class="controls">
-        <div class="search-wrap">
-          <span class="search-icon">⌕</span>
-          <input type="search" id="searchInput" placeholder="Search quotes or sources..." />
-        </div>
-        <select id="monthSelect"><option value="ALL">All Months</option></select>
-        <select id="sortSelect">
-          <option value="desc">Newest</option>
-          <option value="asc">Oldest</option>
-        </select>
-        <button class="view-btn active" data-view="timeline">By Date</button>
-        <button class="view-btn" data-view="source">By Source</button>
-      </div>
-      <div class="source-bar" id="sourceBar"></div>
     </div>
   </header>
 
-  <main id="content"></main>
+  <main>
+    <section class="hero">
+      <h2>Curated Clippings &amp; Visuals</h2>
+      <p>Personal archive of saved quotes, data points, and charts from daily reading.</p>
+    </section>
+
+    <section class="hub-grid">
+      <a class="hub-card" href="./excerpts.html">
+        <div>
+          <div class="hub-top">
+            <h3 class="hub-title">News Excerpts</h3>
+            <span class="hub-count" id="excerptsCount">—</span>
+          </div>
+          <p class="hub-desc">
+            Searchable quotes, macro statistics, and key passages organized by publication and month, with one-click Markdown export.
+          </p>
+        </div>
+        <div class="hub-preview" id="excerptPreview">
+          <div class="hub-preview-label">Latest Excerpt</div>
+          <div class="hub-preview-text">Loading latest excerpt...</div>
+        </div>
+        <div class="hub-footer">
+          <span id="excerptsUpdated">Updated —</span>
+          <span>Open Excerpts →</span>
+        </div>
+      </a>
+
+      <a class="hub-card" href="./charts.html">
+        <div>
+          <div class="hub-top">
+            <h3 class="hub-title">News Charts</h3>
+            <span class="hub-count" id="chartsCount">—</span>
+          </div>
+          <p class="hub-desc">
+            Clipped infographics, market charts, and visual breakdowns with full-screen zoom and filtering by source or date.
+          </p>
+        </div>
+        <div class="hub-preview" id="chartPreview">
+          <div class="hub-preview-label">Latest Chart</div>
+          <div class="hub-preview-text">Loading latest chart...</div>
+        </div>
+        <div class="hub-footer">
+          <span id="chartsUpdated">Updated —</span>
+          <span>Open Charts →</span>
+        </div>
+      </a>
+    </section>
+  </main>
 
   <script>
-    let EXCERPTS = [];
-    let activeSource = "ALL";
-    let activeView = "timeline";
-
-    const contentEl = document.getElementById("content");
-    const statsEl = document.getElementById("stats");
-    const searchInput = document.getElementById("searchInput");
-    const monthSelect = document.getElementById("monthSelect");
-    const sortSelect = document.getElementById("sortSelect");
-    const sourceBar = document.getElementById("sourceBar");
     const themeBtn = document.getElementById("themeBtn");
-
     if (localStorage.getItem("archive-theme") === "dark") {
       document.body.dataset.theme = "dark";
       themeBtn.textContent = "Light";
     }
-
-    const SOURCE_STYLES = {
-      "The Economist": { bg: "rgba(220, 38, 38, 0.11)", fg: "#dc2626", darkFg: "#f87171" },
-      "WSJ":           { bg: "rgba(2, 132, 199, 0.11)", fg: "#0369a1", darkFg: "#38bdf8" },
-      "The New Yorker":{ bg: "rgba(124, 58, 237, 0.11)", fg: "#6d28d9", darkFg: "#a78bfa" },
-      "Noahpinion":    { bg: "rgba(217, 119, 6, 0.12)", fg: "#b45309", darkFg: "#fbbf24" },
-      "Time":          { bg: "rgba(225, 29, 72, 0.11)", fg: "#be123c", darkFg: "#fb7185" },
-      "Newsweek":      { bg: "rgba(37, 99, 235, 0.11)", fg: "#1d4ed8", darkFg: "#60a5fa" },
-    };
-
-    const FALLBACK_PALETTE = [
-      { bg: "rgba(13, 148, 136, 0.11)", fg: "#0f766e", darkFg: "#2dd4bf" },
-      { bg: "rgba(79, 70, 229, 0.11)",  fg: "#4338ca", darkFg: "#818cf8" },
-      { bg: "rgba(5, 150, 105, 0.11)",  fg: "#047857", darkFg: "#34d399" },
-      { bg: "rgba(192, 38, 211, 0.11)", fg: "#a21caf", darkFg: "#e879f9" },
-    ];
-
-    function cleanExcerptText(raw) {
-      return String(raw || "").replace(/\uFFFC/g, "").trim();
-    }
-
-    function getBadgeStyle(source) {
-      const isDark = document.body.dataset.theme === "dark";
-      let style = SOURCE_STYLES[source];
-      if (!style) {
-        let hash = 0;
-        for (let i = 0; i < source.length; i++) hash = source.charCodeAt(i) + ((hash << 5) - hash);
-        style = FALLBACK_PALETTE[Math.abs(hash) % FALLBACK_PALETTE.length];
-      }
-      return `background:${style.bg};color:${isDark ? style.darkFg : style.fg};`;
-    }
-
-    function formatMonthLabel(ym) {
-      if (!ym || ym === "Undated") return "Undated";
-      const [year, month] = ym.split("-");
-      const d = new Date(Number(year), Number(month) - 1, 1);
-      return isNaN(d.getTime())
-        ? ym
-        : d.toLocaleDateString("en-US", { year: "numeric", month: "long" });
-    }
-
-    function initFilters() {
-      monthSelect.innerHTML = `<option value="ALL">All Months</option>`;
-      const months = [...new Set(EXCERPTS.map(e => (e.date || "").slice(0, 7)).filter(Boolean))].sort().reverse();
-      months.forEach(m => {
-        const opt = document.createElement("option");
-        opt.value = m;
-        opt.textContent = formatMonthLabel(m);
-        monthSelect.appendChild(opt);
-      });
-
-      const counts = new Map();
-      EXCERPTS.forEach(e => {
-        const s = e.source || "General";
-        counts.set(s, (counts.get(s) || 0) + 1);
-      });
-
-      const sources = ["ALL", ...[...counts.keys()].sort((a, b) => a.localeCompare(b))];
-      sourceBar.innerHTML = "";
-      sources.forEach(src => {
-        const btn = document.createElement("button");
-        btn.className = "pill" + (src === activeSource ? " active" : "");
-        btn.textContent = src === "ALL" ? `All (${EXCERPTS.length})` : `${src} (${counts.get(src)})`;
-        btn.onclick = () => {
-          activeSource = src;
-          document.querySelectorAll(".pill").forEach(p => p.classList.remove("active"));
-          btn.classList.add("active");
-          render();
-        };
-        sourceBar.appendChild(btn);
-      });
-    }
-
-    function getFiltered() {
-      const q = searchInput.value.trim().toLowerCase();
-      const month = monthSelect.value;
-      const dir = sortSelect.value === "asc" ? 1 : -1;
-
-      return EXCERPTS
-        .filter(e => activeSource === "ALL" || (e.source || "General") === activeSource)
-        .filter(e => month === "ALL" || (e.date || "").startsWith(month))
-        .filter(e => {
-          if (!q) return true;
-          const body = cleanExcerptText(e.text).toLowerCase();
-          const src = (e.source || "").toLowerCase();
-          return body.includes(q) || src.includes(q);
-        })
-        .sort((a, b) => (a.date || "").localeCompare(b.date || "") * dir);
-    }
-
-    function escapeHtml(str) {
-      return String(str).replace(/[&<>"']/g, c => ({
-        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-      }[c]));
-    }
-
-    function highlight(text, q) {
-      const safe = escapeHtml(text);
-      if (!q) return safe;
-      const re = new RegExp(`(${q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")})`, "gi");
-      return safe.replace(re, "<mark>$1</mark>");
-    }
-
-    function cardHtml(item, q) {
-      const src = item.source || "General";
-      const bodyText = cleanExcerptText(item.text);
-      const encoded = encodeURIComponent(JSON.stringify({ ...item, text: bodyText }));
-      return `
-        <article class="card">
-          <div>
-            <div class="card-meta">
-              <span class="badge" style="${getBadgeStyle(src)}">${escapeHtml(src)}</span>
-              <span class="card-date">${escapeHtml(item.date || "")}</span>
-            </div>
-            <div class="card-body" style="margin-top:10px;">${highlight(bodyText, q)}</div>
-          </div>
-          <div class="card-footer">
-            <button class="copy-btn" onclick="copyItem(this, '${encoded}')">Copy</button>
-          </div>
-        </article>
-      `;
-    }
-
-    function render() {
-      const items = getFiltered();
-      const q = searchInput.value.trim();
-      statsEl.textContent = `${items.length} / ${EXCERPTS.length}`;
-
-      if (!items.length) {
-        contentEl.innerHTML = `<div class="empty">No matching excerpts found.</div>`;
-        return;
-      }
-
-      if (activeView === "grid") {
-        contentEl.innerHTML = `<div class="grid">${items.map(i => cardHtml(i, q)).join("")}</div>`;
-        return;
-      }
-
-      const groups = new Map();
-      items.forEach(item => {
-        const g = activeView === "timeline"
-          ? ((item.date || "").slice(0, 7) || "Undated")
-          : (item.source || "General");
-        if (!groups.has(g)) groups.set(g, []);
-        groups.get(g).push(item);
-      });
-
-      let html = "";
-      groups.forEach((groupItems, groupName) => {
-        const heading = activeView === "timeline" ? formatMonthLabel(groupName) : groupName;
-        html += `<div class="group-header">${escapeHtml(heading)} <span class="group-count">${groupItems.length}</span></div>`;
-        html += `<div class="grid">${groupItems.map(i => cardHtml(i, q)).join("")}</div>`;
-      });
-      contentEl.innerHTML = html;
-    }
-
-    function copyItem(btn, encoded) {
-      const item = JSON.parse(decodeURIComponent(encoded));
-      navigator.clipboard.writeText(`[${item.date} | ${item.source}]\n${item.text}`);
-      const original = btn.textContent;
-      btn.textContent = "Copied";
-      btn.classList.add("copied");
-      setTimeout(() => {
-        btn.textContent = original;
-        btn.classList.remove("copied");
-      }, 1400);
-    }
-
-    function toMarkdown(items) {
-      return items.map(i => `### ${i.date} — ${i.source}\n\n${cleanExcerptText(i.text)}`).join("\n\n---\n\n");
-    }
-
-    document.getElementById("copyMdBtn").onclick = function () {
-      navigator.clipboard.writeText(toMarkdown(getFiltered()));
-      const original = this.textContent;
-      this.textContent = "Copied";
-      setTimeout(() => { this.textContent = original; }, 1400);
-    };
-
-    document.getElementById("downloadMdBtn").onclick = () => {
-      const blob = new Blob([toMarkdown(getFiltered())], { type: "text/markdown" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = "news_excerpts.md";
-      a.click();
-    };
 
     themeBtn.onclick = () => {
       const nextDark = document.body.dataset.theme !== "dark";
       document.body.dataset.theme = nextDark ? "dark" : "";
       localStorage.setItem("archive-theme", nextDark ? "dark" : "light");
       themeBtn.textContent = nextDark ? "Light" : "Dark";
-      render();
     };
 
-    function syncViewButtons() {
-      document.querySelectorAll(".view-btn").forEach(b => {
-        b.classList.toggle("active", b.dataset.view === activeView);
-      });
+    function escapeHtml(str) {
+      return String(str || "").replace(/[&<>"']/g, c => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[c]));
     }
 
-    document.querySelectorAll(".view-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        const clicked = btn.dataset.view;
-        if (!clicked) return;
-        activeView = activeView === clicked ? "grid" : clicked;
-        syncViewButtons();
-        render();
-      });
-    });
+    async function loadDashboard() {
+      const [excerptsRes, chartsRes] = await Promise.allSettled([
+        fetch("./state.json", { cache: "no-store" }).then(r => r.ok ? r.json() : []),
+        fetch("./charts.json", { cache: "no-store" }).then(r => r.ok ? r.json() : []),
+      ]);
 
-    searchInput.oninput = render;
-    monthSelect.onchange = render;
-    sortSelect.onchange = render;
+      const excerpts = excerptsRes.status === "fulfilled" && Array.isArray(excerptsRes.value) ? excerptsRes.value : [];
+      const charts = chartsRes.status === "fulfilled" && Array.isArray(chartsRes.value) ? chartsRes.value : [];
 
-    async function loadExcerpts() {
-      try {
-        const res = await fetch("./state.json", { cache: "no-store" });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = await res.json();
-        EXCERPTS = Array.isArray(data) ? data : [];
-        initFilters();
-        render();
-      } catch (err) {
-        statsEl.textContent = "0 excerpts";
-        contentEl.innerHTML = `
-          <div class="empty">
-            Could not load <code>state.json</code> (${escapeHtml(err.message)}).
-            If opening locally via <code>file://</code>, serve the folder with <code>python3 -m http.server</code>.
-          </div>
+      document.getElementById("totalStats").textContent = `${excerpts.length + charts.length} total items`;
+      document.getElementById("excerptsCount").textContent = `${excerpts.length} excerpts`;
+      document.getElementById("chartsCount").textContent = `${charts.length} charts`;
+
+      if (excerpts.length) {
+        const latest = excerpts[0];
+        const cleanText = String(latest.text || "").replace(/\uFFFC/g, "").trim();
+        document.getElementById("excerptsUpdated").textContent = `Latest: ${latest.date || "—"}`;
+        document.getElementById("excerptPreview").innerHTML = `
+          <div class="hub-preview-label">Latest · ${escapeHtml(latest.source || "General")} (${escapeHtml(latest.date || "")})</div>
+          <div class="hub-preview-text">${escapeHtml(cleanText)}</div>
+        `;
+      }
+
+      if (charts.length) {
+        const latestChart = charts[0];
+        document.getElementById("chartsUpdated").textContent = `Latest: ${latestChart.date || "—"}`;
+        document.getElementById("chartPreview").innerHTML = `
+          <div class="hub-preview-label">Latest · ${escapeHtml(latestChart.source || "General")} (${escapeHtml(latestChart.date || "")})</div>
+          <img src="${escapeHtml(latestChart.image || "")}" alt="Latest chart preview" loading="lazy" />
         `;
       }
     }
 
-    loadExcerpts();
+    loadDashboard();
   </script>
 </body>
 </html>
