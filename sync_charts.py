@@ -81,7 +81,6 @@ def html_to_plain_lines(fragment: str) -> list[str]:
     text = html.unescape(text).replace("\xa0", " ").replace("\ufffc", "")
     return [line.strip() for line in text.splitlines() if line.strip()]
 
-
 def save_embedded_image(src_attr: str, date_str: str, source: str) -> tuple[str, str] | None:
     """Decode base64 data URI (or copy local file URI) into images/ and return (id, rel_path)."""
     IMAGES_DIR.mkdir(parents=True, exist_ok=True)
@@ -109,8 +108,23 @@ def save_embedded_image(src_attr: str, date_str: str, source: str) -> tuple[str,
     if not out_path.exists():
         out_path.write_bytes(raw_bytes)
 
-    return img_hash, f"images/{filename}"
+    if ext in ("heic", "heif"):
+        jpg_path = out_path.with_suffix(".jpg")
+        try:
+            subprocess.run(
+                ["sips", "-s", "format", "jpeg", str(out_path), "--out", str(jpg_path)],
+                check=True,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+            )
+            if jpg_path.exists():
+                out_path.unlink(missing_ok=True)
+                out_path = jpg_path
+                filename = jpg_path.name
+        except (subprocess.CalledProcessError, FileNotFoundError):
+            pass
 
+    return img_hash, f"images/{filename}"
 
 def parse_charts(raw_html: str) -> list[dict]:
     """Split Apple Note HTML on <hr> dividers and extract Source, Date, caption, and image."""
