@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>News Charts Archive</title>
+  <link rel="stylesheet" href="./styles.css" />
+  <style>
+    .chart-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+      gap: 18px;
+    }
+
+    .chart-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+
+    .chart-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--border-strong);
+    }
+
+    .chart-thumb-wrap {
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      cursor: zoom-in;
+    }
+
+    .chart-thumb-wrap img {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-height: 440px;
+      object-fit: contain;
+      margin: 0 auto;
+    }
+
+    .chart-caption {
+      font-size: 0.88rem;
+      color: var(--text-body);
+      line-height: 1.5;
+    }
+
+    /* Fullscreen Lightbox */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(11, 15, 25, 0.92);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .lightbox.open {
+      display: flex;
+    }
+
+    .lightbox img {
+      max-width: 96vw;
+      max-height: 82vh;
+      border-radius: 10px;
+      background: #ffffff;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+    }
+
+    .lightbox-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      width: 100%;
+      max-width: 96vw;
+      color: #f8fafc;
+      margin-bottom: 12px;
+      font-size: 0.9rem;
+    }
+
+    .lightbox-close {
+      background: rgba(255, 255, 255, 0.15);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    @media (max-width: 640px) {
+      .chart-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+      .chart-thumb-wrap img {
+        max-height: 360px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <div class="header-top">
+        <div class="brand">
+          <h1>News Charts Archive</h1>
+          <span class="stats" id="stats">Loading...</span>
+        </div>
+        <div class="actions">
+          <a href="./index.html" style="text-decoration:none;"><button type="button">Excerpts</button></a>
+          <button id="themeBtn">Dark</button>
+        </div>
+      </div>
+      <div class="controls">
+        <div class="search-wrap">
+          <span class="search-icon">⌕</span>
+          <input type="search" id="searchInput" placeholder="Search sources, dates, or captions..." />
+        </div>
+        <select id="monthSelect"><option value="ALL">All Months</option></select>
+        <select id="sortSelect">
+          <option value="desc">Newest</option>
+          <option value="asc">Oldest</option>
+        </select>
+        <button class="view-btn active" data-view="timeline">By Date</button>
+        <button class="view-btn" data-view="source">By Source</button>
+      </div>
+      <div class="source-bar" id="sourceBar"></div>
+    </div>
+  </header>
+
+  <main id="content"></main>
+
+  <div class="lightbox" id="lightbox">
+    <div class="lightbox-bar">
+      <span id="lightboxMeta"></span>
+      <button class="lightbox-close" id="lightboxClose">Close (Esc)</button>
+    </div>
+    <img id="lightboxImg" src="" alt="Full size chart" />
+  </div>
+
+  <script>
+    let CHARTS = [];
+    let activeSource = "ALL";
+    let activeView = "timeline";
+
+    const contentEl = document.getElementById("content");
+    const statsEl = document.getElementById("stats");
+    const searchInput = document.getElementById("searchInput");
+    const monthSelect = document.getElementById("monthSelect");
+    const sortSelect = document.getElementById("sortSelect");
+    const sourceBar = document.getElementById("sourceBar");
+    const themeBtn = document.getElementById("themeBtn");
+    const lightbox = document.getElementById("lightbox");
+    const lightboxImg = document.getElementById("lightboxImg");
+    const lightboxMeta = document.getElementById("lightboxMeta");
+
+    if (localStorage.getItem("archive-theme") === "dark") {
+      document.body.dataset.theme = "dark";
+      themeBtn.textContent = "Light";
+    }
+
+    const SOURCE_STYLES = {
+      "The Economist":     { bg: "rgba(220, 38, 38, 0.11)", fg: "#dc2626", darkFg: "#f87171" },
+      "WSJ":               { bg: "rgba(2, 132, 199, 0.11)", fg: "#0369a1", darkFg: "#38bdf8" },
+      "The New Yorker":    { bg: "rgba(124, 58, 237, 0.11)", fg: "#6d28d9", darkFg: "#a78bfa" },
+      "Noahpinion":        { bg: "rgba(217, 119, 6, 0.12)", fg: "#b45309", darkFg: "#fbbf24" },
+      "Visual Capitalist": { bg: "rgba(13, 148, 136, 0.12)", fg: "#0f766e", darkFg: "#2dd4bf" },
+      "Newsweek":          { bg: "rgba(37, 99, 235, 0.11)", fg: "#1d4ed8", darkFg: "#60a5fa" },
+    };
+
+    const FALLBACK_PALETTE = [
+      { bg: "rgba(79, 70, 229, 0.11)",  fg: "#4338ca", darkFg: "#818cf8" },
+      { bg: "rgba(5, 150, 105, 0.11)",  fg: "#047857", darkFg: "#34d399" },
+      { bg: "rgba(192, 38, 211, 0.11)", fg: "#a21caf", darkFg: "#e879f9" },
+    ];
+
+    function getBadgeStyle(source) {
+      const isDark = document.body.dataset.theme === "dark";
+      let style = SOURCE_STYLES[source];
+      if (!style) {
+        let hash = 0;
+        for (let i = 0; i < source.length; i++) hash = source.charCodeAt(i) + ((hash << 5) - hash);
+        style = FALLBACK_PALETTE[Math.abs(hash) % FALLBACK_PALETTE.length];
+      }
+      return `background:${style.bg};color:${isDark ? style.darkFg : style.fg};`;
+    }
+
+    function formatMonthLabel(ym) {
+      if (!ym || ym === "Undated") return "Undated";
+      const [year, month] = ym.split("-");
+      const d = new Date(Number(year), Number(month) - 1, 1);
+      return isNaN(d.getTime())
+        ? ym
+        : d.toLocaleDateString("en-US", { year: "numeric", month: "long" });
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, c => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[c]));
+    }
+
+    function initFilters() {
+      monthSelect.innerHTML = `<option value="ALL">All Months</option>`;
+      const months = [...new Set(CHARTS.map(c => (c.date || "").slice(0, 7)).filter(Boolean))].sort().reverse();
+      months.forEach(m => {
+        const opt = document.createElement("option");
+        opt.value = m;
+        opt.textContent = formatMonthLabel(m);
+        monthSelect.appendChild(opt);
+      });
+
+      const counts = new Map();
+      CHARTS.forEach(c => {
+        const s = c.source || "General";
+        counts.set(s, (counts.get(s) || 0) + 1);
+      });
+
+      const sources = ["ALL", ...[...counts.keys()].sort((a, b) => a.localeCompare(b))];
+      sourceBar.innerHTML = "";
+      sources.forEach(src => {
+        const btn = document.createElement("button");
+        btn.className = "pill" + (src === activeSource ? " active" : "");
+        btn.textContent = src === "ALL" ? `All (${CHARTS.length})` : `${src} (${counts.get(src)})`;
+        btn.onclick = () => {
+          activeSource = src;
+          document.querySelectorAll(".pill").forEach(p => p.classList.remove("active"));
+          btn.classList.add("active");
+          render();
+        };
+        sourceBar.appendChild(btn);
+      });
+    }
+
+    function getFiltered() {
+      const q = searchInput.value.trim().toLowerCase();
+      const month = monthSelect.value;
+      const dir = sortSelect.value === "asc" ? 1 : -1;
+
+      return CHARTS
+        .filter(c => activeSource === "ALL" || (c.source || "General") === activeSource)
+        .filter(c => month === "ALL" || (c.date || "").startsWith(month))
+        .filter(c => {
+          if (!q) return true;
+          return (c.source || "").toLowerCase().includes(q)
+            || (c.caption || "").toLowerCase().includes(q)
+            || (c.date || "").includes(q);
+        })
+        .sort((a, b) => (a.date || "").localeCompare(b.date || "") * dir);
+    }
+
+    function openLightbox(src, meta) {
+      lightboxImg.src = src;
+      lightboxMeta.textContent = meta;
+      lightbox.classList.add("open");
+    }
+
+    function cardHtml(item) {
+      const src = item.source || "General";
+      const metaLabel = `${src} • ${item.date || ""}`;
+      const safeImg = escapeHtml(item.image || "");
+      const caption = item.caption ? `<div class="chart-caption">${escapeHtml(item.caption)}</div>` : "";
+      return `
+        <article class="chart-card">
+          <div class="card-meta">
+            <span class="badge" style="${getBadgeStyle(src)}">${escapeHtml(src)}</span>
+            <span class="card-date">${escapeHtml(item.date || "")}</span>
+          </div>
+          <div class="chart-thumb-wrap" onclick="openLightbox('${safeImg}', '${escapeHtml(metaLabel)}')">
+            <img src="${safeImg}" alt="${escapeHtml(metaLabel)}" loading="lazy" />
+          </div>
+          ${caption}
+        </article>
+      `;
+    }
+
+    function render() {
+      const items = getFiltered();
+      statsEl.textContent = `${items.length} / ${CHARTS.length}`;
+
+      if (!items.length) {
+        contentEl.innerHTML = `<div class="empty">No matching charts found.</div>`;
+        return;
+      }
+
+      if (activeView === "grid") {
+        contentEl.innerHTML = `<div class="chart-grid">${items.map(cardHtml).join("")}</div>`;
+        return;
+      }
+
+      const groups = new Map();
+      items.forEach(item => {
+        const g = activeView === "timeline"
+          ? ((item.date || "").slice(0, 7) || "Undated")
+          : (item.source || "General");
+        if (!groups.has(g)) groups.set(g, []);
+        groups.get(g).push(item);
+      });
+
+      let html = "";
+      groups.forEach((groupItems, groupName) => {
+        const heading = activeView === "timeline" ? formatMonthLabel(groupName) : groupName;
+        html += `<div class="group-header">${escapeHtml(heading)} <span class="group-count">${groupItems.length}</span></div>`;
+        html += `<div class="chart-grid">${groupItems.map(cardHtml).join("")}</div>`;
+      });
+      contentEl.innerHTML = html;
+    }
+
+    document.getElementById("lightboxClose").onclick = () => lightbox.classList.remove("open");
+    lightbox.onclick = (e) => { if (e.target === lightbox) lightbox.classList.remove("open"); };
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") lightbox.classList.remove("open"); });
+
+    themeBtn.onclick = () => {
+      const nextDark = document.body.dataset.theme !== "dark";
+      document.body.dataset.theme = nextDark ? "dark" : "";
+      localStorage.setItem("archive-theme", nextDark ? "dark" : "light");
+      themeBtn.textContent = nextDark ? "Light" : "Dark";
+      render();
+    };
+
+    document.querySelectorAll(".view-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const clicked = btn.dataset.view;
+        if (!clicked) return;
+        activeView = activeView === clicked ? "grid" : clicked;
+        document.querySelectorAll(".view-btn").forEach(b => b.classList.toggle("active", b.dataset.view === activeView));
+        render();
+      });
+    });
+
+    searchInput.oninput = render;
+    monthSelect.onchange = render;
+    sortSelect.onchange = render;
+
+    async function loadCharts() {
+      try {
+        const res = await fetch("./charts.json", { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        CHARTS = Array.isArray(data) ? data : [];
+        initFilters();
+        render();
+      } catch (err) {
+        statsEl.textContent = "0 charts";
+        contentEl.innerHTML = `<div class="empty">Could not load <code>charts.json</code> (${escapeHtml(err.message)}).</div>`;
+      }
+    }
+
+    loadCharts();
+  </script>
+</body>
+</html>
